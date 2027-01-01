@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Run Fatties Run</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e8f7df;--card:#fff;--ink:#14351f;--red:#1f7a3a;--org:#2e9e55;--amb:#8fd14f;--line:#cfe6c3}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1f2e;--card:#18303f;--ink:#eefbe9;--red:#7ddc6f;--line:#2d4d5c}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1f2e;--card:#18303f;--ink:#eefbe9;--red:#7ddc6f;--line:#2d4d5c}
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif}
+main{max-width:480px;margin:auto;padding:32px 20px}
+h1,.big{font-family:"Press Start 2P",monospace}
+h1{font-size:18px;line-height:1.6;text-align:center;color:var(--red);margin:0}
+h2{font-size:18px;margin:0 0 12px}p{margin:8px 0}.c{text-align:center}
+section{background:var(--card);border-radius:16px;padding:20px;margin:20px 0}
+.big{font-size:48px;margin:8px 0}
+.hp{height:14px;border-radius:7px;overflow:hidden;background:var(--line)}
+.hp i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--org),var(--amb));transition:width .6s}
+.road{position:relative;height:48px;margin-top:8px;border-bottom:2px dashed var(--line)}
+.road span{position:absolute;bottom:2px;font-size:26px}
+input,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;max-width:100%}
+button{background:var(--red);border-color:var(--red);color:#fff;font-weight:700;cursor:pointer}
+:root[data-theme=dark] button{color:#0f1f2e}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) button{color:#0f1f2e}}
+:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row input:not([type=file]){flex:1;min-width:0}
+.li{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}
+img{max-width:100%;max-height:160px;display:block;margin:10px 0}
+canvas{display:block;width:100%;image-rendering:pixelated;border:4px solid var(--ink);border-radius:8px;margin-top:14px}
+h2{font:12px/1.6 "Press Start 2P",monospace}section{border:3px solid var(--ink);border-radius:6px}
+.hero{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;margin:0;border:0;border-radius:0}
+.top{position:relative;padding:16px 12px}
+.top h1{white-space:nowrap;font-size:clamp(15px,5vw,44px);color:#c5281c;text-shadow:3px 3px 0 #fff}
+.top section{max-width:320px;margin:14px auto;padding:10px}.top h2,.top p{margin:2px 0}.top .big{font-size:32px;margin:4px 0}
+.dirt{background:#4d2c22;overflow:hidden}.dirt>main>p{color:#fff1dc}
+#cheer{font:16px/1.6 "Press Start 2P",monospace;text-align:center;margin:12px auto;padding:10px;max-width:420px;background:#2a1512;color:#ffd23f;animation:flash 1s steps(1) infinite}
+#cheer[hidden]{display:none}@keyframes flash{50%{background:#ffd23f;color:#2a1512}}@media(prefers-reduced-motion:reduce){#cheer{animation:none}}
+.top{position:static}.top h1,#cheer{position:relative}#again{position:relative;display:block;margin:8px auto}#again[hidden]{display:none}
+.top section{position:absolute;left:12px;right:12px;bottom:8px;margin:0 auto;padding:6px 10px}.top .big{font-size:24px}.top h2{font-size:12px}.top section p{font-size:13px;line-height:1.3}
+.hero{min-height:600px}
+</style></head><body><div class="hero"><canvas id="park" width="480" height="270" role="img" aria-label="Pixel park with runners and birds, Singapore skyline behind"></canvas><div class="top"><h1>RUN FATTIES RUN</h1><div id="cheer" role="status" hidden>CONGRATS, IT’S PINTS TIME</div><button id="again" hidden></button><section class="c"><h2>Distance left</h2>
+<div class="big" id="left"></div><p>km to go</p>
+<div class="hp"><i id="hp"></i></div><p id="tot"></p>
+</section></div></div>
+<div class="dirt"><main><p class="c"><span id="hi"></span></p>
+
+
+
+
+
+
+<section id="joinBox" hidden><h2>Join the squad</h2><div class="row"><input id="name" maxlength="14" placeholder="Username" aria-label="Username"><input id="code" placeholder="Squad code" aria-label="Squad code"><button id="join">Join squad</button></div><p id="jm">Already joined? Enter the same username.</p></section>
+
+<section id="logBox" hidden><h2>Log a run</h2><input type="file" id="file" accept="image/*" aria-label="Strava or Health screenshot"><p id="read">Upload a screenshot showing distance, date and start time.</p><button id="ok" hidden>Confirm run</button><p id="msg" role="status"></p></section>
+
+<section><h2>Leaderboard</h2><div id="board"></div></section>
+<section><h2>Recent runs</h2><div id="log"></div></section>
+
+</main></div>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let ask=null,last=null,players=[],runs=[],me=null,admin=false,pid=null;
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const done=n=>sum(runs.filter(r=>!n||r.p===n).map(r=>r.km));
+function el(tag,text){const e=document.createElement(tag);e.textContent=text;return e}
+function row(a,b){const d=el("div","");d.className="li";d.append(el("span",a),el("span",b));return d}
+async function api(body){
+ const r=await fetch("/api/app",body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{});
+ const j=await r.json();if(!r.ok)throw Error(j.error);return j}
+function draw(s){
+ ({players,runs,me,admin,last,ask}=s);
+ const target=sum(players.map(p=>p.t)),d=done(),left=Math.max(0,Math.round((target-d)*10)/10);
+ $("left").textContent=left.toFixed(1);
+ $("hp").style.width=(target?left/target*100:0)+"%";
+ const t=new Date(Date.now()+8*3600e3),days=new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth()+1,0)).getUTCDate()-t.getUTCDate()+1;
+ $("tot").textContent=!players.length?"Join to set the first target.":left?`${d.toFixed(1)} of ${target.toFixed(1)} km done. ${days} days left.`:"Goal reached! The whole squad wins.";
+ if(last)$("tot").textContent+=last==="win"?" Last month: target hit!":" Last month: target missed.";
+ $("again").textContent=ask==="now"?"Join this month’s run?":"Join next month’s run?";
+ $("joinBox").hidden=!!me||ask==="now";$("logBox").hidden=!me;$("hi").textContent=me?"Logged in as "+me:"";
+ $("board").replaceChildren(...[...players].sort((a,b)=>done(b.n)-done(a.n)).map(p=>row(p.n,done(p.n).toFixed(1)+" km")));
+ $("log").replaceChildren(...runs.slice().reverse().map(r=>{const x=row(`${r.p}, ${r.at.replace("T"," ")}`,r.km.toFixed(2)+" km");
+  if(admin||r.p===me){const b=el("button","Delete");let sure;b.onclick=async()=>{if(!sure){sure=1;b.textContent="Tap again";return}try{draw(await api({action:"delete",id:r.id}))}catch(e){$("msg").textContent=e.message}};x.append(b)}return x}));
+ if(still)scene(3);
+}
+const load=()=>api().then(draw).catch(()=>$("tot").textContent="Can't reach the database.");
+$("join").onclick=async()=>{try{draw(await api({action:"join",name:$("name").value,code:$("code").value}))}catch(e){$("jm").textContent=e.message}};
+function parseRun(text,today){
+ const M="jan feb mar apr may jun jul aug sep oct nov dec".split(" "),mon="(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?";
+ const clock="(\\d{1,2})[:.](\\d{2})\\s*([ap]\\.?m\\.?)?";
+ if(!/\brun/i.test(text))throw Error("That doesn't look like a run.");
+ const dist=text.match(/(\d{1,3}[.,]\d{1,2})\s*(km|mi)\b(?!\s*\/)/i);
+ let d=text.match(new RegExp("\\b(\\d{1,2})\\s+"+mon+",?\\s*(20\\d\\d)?","i")),day,m,y;
+ if(d)[,day,m,y]=d;else{d=text.match(new RegExp("\\b"+mon+"\\s+(\\d{1,2})\\b,?\\s*(20\\d\\d)?","i"));if(d)[,m,day,y]=d}
+ // never take a lone time: it could be the phone's status bar clock
+ const t=(d&&text.slice(d.index+d[0].length).match(new RegExp("^\\s*(?:at|,|·|-)?\\s*"+clock,"i")))||text.match(new RegExp(clock+"\\s*[-–—]\\s*\\d{1,2}[:.]\\d{2}","i"));
+ if(!dist||!d||!t)throw Error("Couldn't find distance, date and start time. Try a clearer screenshot of the run's detail page.");
+ const pad=n=>String(n).padStart(2,"0"),mm=pad(M.indexOf(m.toLowerCase())+1);
+ if(!y){y=+today.slice(0,4);if(y+"-"+mm+"-"+pad(day)>today)y--}
+ let h=+t[1];if(t[3])h=h%12+(/p/i.test(t[3])?12:0);
+ const km=parseFloat(dist[1].replace(",","."))*(dist[2].toLowerCase()==="mi"?1.609344:1);
+ return{km:Math.round(km*100)/100,at:`${y}-${mm}-${pad(day)}T${pad(h)}:${t[2]}`};
+}
+$("file").onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;$("ok").hidden=true;$("msg").textContent="";$("read").textContent="Reading… the first time takes a bit longer.";
+ try{
+  const img=await createImageBitmap(f),k=Math.min(2,2200/Math.max(img.width,img.height)),c=document.createElement("canvas"),x=c.getContext("2d");
+  c.width=img.width*k;c.height=img.height*k;x.drawImage(img,0,0,c.width,c.height);
+  // greyscale, and flip dark-mode screenshots to black on white
+  const px=x.getImageData(0,0,c.width,c.height),a=px.data;let total=0;
+  for(let i=0;i<a.length;i+=4){const v=.3*a[i]+.59*a[i+1]+.11*a[i+2];a[i]=a[i+1]=a[i+2]=v;total+=v}
+  if(total/(a.length/4)<110)for(let i=0;i<a.length;i+=4)a[i]=a[i+1]=a[i+2]=255-a[i];
+  x.putImageData(px,0,0);
+  const {data}=await Tesseract.recognize(c,"eng");
+  const run=parseRun(data.text,new Date(Date.now()+8*3600e3).toISOString().slice(0,10));
+  const h=[...new Uint8Array(await crypto.subtle.digest("SHA-256",await f.arrayBuffer()))].map(b=>b.toString(16).padStart(2,"0")).join("");
+  const s=await api({action:"read",...run,h});
+  pid=s.pid;$("read").textContent=`${s.km} km on ${s.at.replace("T"," at ")}`;$("ok").hidden=false;
+ }catch(err){$("read").textContent=err.message||"Couldn't read that image."}
+ e.target.value="";
+};
+$("again").onclick=async()=>{try{draw(await api({action:"again"}));$("hi").textContent="You’re in!"}catch(e){$("hi").textContent=e.message}};
+$("ok").onclick=async()=>{$("ok").hidden=true;try{draw(await api({action:"confirm",pid}));$("msg").textContent="Run added.";if($("left").textContent==="0.0")scrollTo(0,0)}catch(e){$("msg").textContent=e.message;$("ok").hidden=false}};
+const cv=$("park"),g=cv.getContext("2d"),H=360;let W=640;
+const size=()=>{W=Math.round(H*cv.clientWidth/cv.clientHeight);cv.width=W;cv.height=H};
+const R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)};
+const O=(x,y,r,c)=>{for(let i=-r;i<=r;i+=2){const w=Math.round(Math.sqrt(r*r-i*i));R(x-w,y+i,w*2,2,c)}};
+const L=(x,y,x2,y2,s,c)=>{const n=Math.ceil(Math.hypot(x2-x,y2-y)/2);for(let i=0;i<=n;i++)R(x+(x2-x)*i/n,y+(y2-y)*i/n,s,s,c)};
+function tree(x,s){const y=222;
+ for(const [a,b,c,d] of [[0,8,-24,42],[2,8,22,52],[1,8,4,66],[-12,25,-30,66],[12,30,34,40]])L(x+a*s,y+b*s,x+c*s,y+d*s,a?2:4,"#c99a66");
+ R(x-3,y-30*s,8,30*s+12,"#6b3f23");R(x-3,y-30*s,3,30*s+12,"#915a31");const t=y-36*s;O(x,t,20*s,"#1f6b3b");O(x-12*s,t+8,13*s,"#2b8546");O(x+12*s,t+6,13*s,"#2b8546");O(x-3,t-11*s,12*s,"#4fae55");O(x-7,t-15*s,5*s,"#8ed066")}
+function bones(x,y){const c="#f3e9cf";
+ for(let i=0;i<14;i++)R(x+i*7,y+Math.sin(i/4)*7,5,4,c);
+ for(let i=3;i<9;i++)L(x+i*7,y+Math.sin(i/4)*7,x+i*7-5,y+26,2,c);
+ R(x+96,y-14,26,14,c);R(x+116,y-8,14,8,c);R(x+104,y-10,5,5,"#5a3420");for(let i=110;i<128;i+=5)R(x+i,y,2,4,c);L(x+92,y,x+100,y-8,3,c);
+ for(const a of [26,64]){L(x+a,y+8,x+a+8,y+24,3,c);L(x+a+8,y+24,x+a+2,y+34,3,c)}}
+const SKY={doom:["#1a0508","#33080a","#52100c","#73190d","#97270e","#bb3b10","#dc5a16","#f08228"],
+ morning:["#6f86c9","#8f97d0","#b3a6d3","#d6b3cb","#f0c0bb","#ffcfa8","#ffdf9f","#ffedb5"],
+ midday:["#4aa8e8","#58b1eb","#68bbee","#79c6f1","#8bd0f4","#9fdaf6","#b6e5f8","#d0f0f8"],
+ sunset:["#4b3b7a","#6d4385","#984a86","#c2537a","#e2646a","#f4815a","#fca552","#ffc863"],
+ night:["#070b22","#0a102d","#0d1538","#111b44","#152251","#1a295d","#203169","#283b76"]};
+let pick="auto",party=0;
+const mode=()=>{if(pick!="auto")return pick;const h=(new Date().getUTCHours()+8)%24;return h>=6&&h<10?"morning":h>=10&&h<18?"midday":h>=18&&h<20?"sunset":"night"};
+const ending=()=>{const h=location.hash;if(h==="#win"||h==="#lose")return h.slice(1);
+ if(players.length&&done()>=sum(players.map(p=>p.t))-.05)return "win";
+ return last||""};
+function scene(t){const st=ending(),m0=st==="lose"?"doom":mode(),v=st==="lose"?2.8:1;$("cheer").hidden=st!=="win";$("again").hidden=!(ask==="now"||(ask==="next"&&st==="win"));
+ SKY[m0].forEach((c,i)=>R(0,i*29,W,29,c));
+ if(m0=="night"){for(let i=0;i<70;i++)R((i*97)%W,(i*53)%170,2,2,(i+Math.floor(t*2))%9?"#fff":"#6f7fc0");O(W-50,40,15,"#f4f1d0");O(W-43,35,12,SKY.night[1])}
+ else if(m0!="midday"){const sx=m0=="morning"?50:W-60;O(sx,150,26,"#ffe08a");O(sx,150,18,"#ffb13d")}
+ else{O(W-42,32,18,"#fff3a0");O(W-42,32,13,"#ffd83d")}
+ if(m0!="night")for(let i=0;i<6;i++){const x=(i*190+t*(4+i%3*2))%(W+140)-60,y=24+(i*37)%90;O(x,y,11,"#fff");O(x+15,y-6,14,"#fff");O(x+31,y,10,"#fff")}
+ for(let x=0,i=0;x<W;x+=26,i++){const h=44+(i*37)%58;R(x,222-h,20,h,["#7c9cc4","#5f84b3","#90abd0"][i%3]);for(let y=227-h;y<212;y+=8)for(let k=3;k<16;k+=5)R(x+k,y,2,4,(i+y+k)%3?"#d8ecff":"#ffe58a")}
+ const m=W*.3;for(const d of [0,30,60]){R(m+d,134,20,88,"#8aa6c9");R(m+d+14,134,6,88,"#6787b0");for(let y=140;y<216;y+=6)R(m+d+2,y,10,2,"#dcefff")}R(m-8,127,96,7,"#52739c");
+ const f=W*.72;for(let a=0;a<48;a++){const q=a*Math.PI/24+t*.1;R(f+42*Math.cos(q),166+42*Math.sin(q),3,3,"#456590");if(a%4==0){L(f,166,f+40*Math.cos(q),166+40*Math.sin(q),1,"#456590");R(f-3+42*Math.cos(q),164+42*Math.sin(q),7,6,"#fff")}}L(f,166,f-20,220,3,"#456590");L(f,166,f+20,220,3,"#456590");
+ R(0,214,W,16,"#3f8fd0");for(let i=0;i<W/14;i++)R((i*53+t*10)%W,216+(i*7)%10,9,2,"#9fd4f3");
+ for(const [dx,r] of [[0,18],[34,15]]){const ex=W*.52+dx;for(let j=0;j<=r;j+=2){const w=Math.round(Math.sqrt(r*r-j*j)*1.2);R(ex-w,214-j,w*2,2,"#b8a66a");for(let k=-w+(j%4);k<w;k+=5)R(ex+k,214-j,2,2,"#6f6238")}}
+ for(let x=W*.08;x<W*.28;x+=3){const a=x/7;R(x,212+Math.sin(a)*5,2,2,"#e9eef2");R(x,212-Math.sin(a)*5,2,2,"#aab6c2");if(Math.round(x)%4==0)R(x,207,1,11,"#aab6c2")}R(W*.08,219,W*.2,3,"#55636f");
+ R(0,230,W,8,"#6cc04a");R(0,230,W,2,"#a6dc6a");
+ [["#a86b3c",238,30],["#8a5230",268,30],["#6d3f28",298,32],["#4d2c22",330,30]].forEach(([c,y,h],n)=>{R(0,y,W,h,c);for(let x=0;x<W;x+=8)R(x,y-((x/8*3+n)%4),8,4,c);for(let i=0;i<W/9;i++)R((i*47+n*31)%W,y+4+(i*19)%(h-6),3+i%3,3,i%2?"#0003":"#fff2")});
+ for(let x=12,i=0;x<W;x+=46,i++)tree(x+(i*17)%14,[.55,.42,.65][i%3]);
+ for(let x=70;x<W;x+=130){R(x,212,22,3,"#c27a3b");R(x,218,22,3,"#a8652f");R(x+2,221,2,6,"#333");R(x+18,221,2,6,"#333")}
+ for(let x=36;x<W;x+=88){R(x,224,2,6,"#2e8540");O(x+1,222,3,"#c86bd6");R(x,221,2,2,"#ffe14d")}
+
+ bones(W*.5-65,292);
+ const wx=(t*5)%(W+40)-20;for(let i=0;i<7;i++)R(wx+i*4,258+Math.sin(t*5+i)*2,4,4,"#f29a9a");
+ const tint={morning:"#ff9a6622",sunset:"#b0306040",night:"#050a3080",doom:"#50100850"}[m0];if(tint)R(0,0,W,H,tint);
+ if(m0=="night"){for(let x=0,i=0;x<W;x+=26,i++){const h=44+(i*37)%58;for(let y=227-h;y<212;y+=8)for(let k=3;k<16;k+=5)if((i+y+k)%3==0)R(x+k,y,2,4,"#ffe58a")}
+  for(let i=0;i<14;i++)R((i*61+Math.sin(t+i)*14)%W,190+(i*17)%38+Math.cos(t*2+i)*4,2,2,"#e8ff7a")}
+ if(st==="lose"){
+  const fire=(x,y,k)=>{for(let j=0;j<4;j++){const h=8+Math.abs(Math.sin(t*9+k+j*2))*14;R(x+j*5,y-h,5,h,"#e8381b");R(x+j*5+1,y-h*.6,3,h*.6,"#ffb000")}R(x+6+Math.sin(t+k)*6,y-34-(t*20+k*9)%30,8,6,"#2226")};
+  for(let x=0,i=0;x<W;x+=26,i++)if(i%2==0)fire(x,222-(44+(i*37)%58),i);
+  fire(W*.3+20,127,3);
+  for(let i=0;i<7;i++){const a=(t*.5+i*.31)%1,x=(i*131)%W+90-a*120,y=-20+a*250;
+   if(a<.92){for(let j=6;j>0;j--)R(x+j*7,y-j*10,9-j,9-j,j<3?"#ffd23f":"#f2611d");O(x,y,7,"#5b2a1a")}else O(x,y,Math.round((a-.9)*220),"#ffd23f")}}
+ const n=Math.max(6,Math.min(8,players.length));Array.from({length:n}).forEach((_,i)=>{const x=st==="win"?W/2+(i-n/2)*30:(st==="lose"&&i%2?W+30-(t*v*(38+i*4)+i*87)%(W+60):(t*v*(38+i*4)+i*87)%(W+60)-30),k=st==="win"?0:Math.floor(t*v*10+i)%4,y=192-(k%2)*2+(i%2)*3,sh=["#e8483f","#3565d8","#f5b400","#8b4fd1"][i%4];
+  g.save();g.translate(x+10,y+41);g.scale(st==="lose"&&i%2?-.6:.6,.6);g.translate(-x-10,-y-41);R(x+6,y,10,10,"#f2c094");R(x+4,y-2,11,4,"#3b2414");R(x+13,y+3,2,2,"#222");R(x+5,y+10,10,14,sh);if(st==="win"){const u=Math.round(Math.sin(t*5+i%2*3)*3);R(x+14,y+12,7,3,"#f2c094");R(x+20,y+4+u,9,12,"#ffb000");R(x+20,y+1+u,9,4,"#fff");R(x+29,y+7+u,3,6,"#fff8")}
+  else if(st==="lose"){R(x+1,y+2,3,12,"#f2c094");R(x+16,y+2,3,12,"#f2c094")}else R(x+(k<2?13:1),y+13,6,3,"#f2c094");R(x+5,y+24,10,5,"#253047");
+  const a=[[0,12],[4,8],[10,2],[5,7]][k];for(const d of a){R(x+3+d,y+29,4,9,"#f2c094");R(x+3+d,y+36,7,3,"#fff")}g.restore()});
+ for(let i=0;i<5;i++){const x=(t*v*(34+i*6)+i*150)%(W+60)-30,y=70+i*19+Math.sin(t*2+i)*5,u=Math.floor(t*7+i)%2;R(x,y,11,6,"#31425c");R(x+9,y-3,6,5,"#31425c");R(x+15,y-1,4,2,"#f59e0b");R(x+2,y+(u?-5:5),6,5,"#54719a")}
+ const won=st==="win"||players.length&&done()>=players.reduce((a,p)=>a+p.t,0)-.05;
+ if(st==="win")for(let n=0;n<5;n++){const a=(t*.7+n*.37)%1,c=Math.floor(t*.7+n*.37),x=30+((c*131+n*211)%(W-60)),y=50+(c*47+n*29)%90,col=["#ff4d6d","#ffd23f","#4dfcff","#7dff6a","#d58cff"][(n+c)%5];
+  if(a<.25)R(x,y+(.25-a)*500,3,7,col);else{const r=(a-.25)*70;for(let k=0;k<20;k++){const q=k*Math.PI/10,d=k%2?r:r*.6;if(a<.85||(k+Math.floor(t*12))%2)R(x+d*Math.cos(q),y+d*Math.sin(q)+a*a*14,3,3,col)}}}
+}
+size();
+const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+addEventListener("resize",()=>{size();if(still)scene(3)});
+load();setInterval(load,30000);
+addEventListener("hashchange",()=>{if(still)scene(3)});
+if(still)scene(3);else{const loop=ms=>{scene(ms/1000);requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+</script></body></html>
